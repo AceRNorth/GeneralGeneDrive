@@ -8,8 +8,9 @@
 0.0667
 10
 0.9
-0.8
-0.8
+0.9
+0.1
+0.1
 465
 10000
 1
@@ -35,7 +36,7 @@
 e
 r
 0
-../InputData/Rel2VilB.txt
+../InputData/Rel2Vil.txt
 ../InputData/IslandRain.csv
 ../InputData/Rellist.csv
 3

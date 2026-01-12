@@ -75,7 +75,7 @@ Simulation::Simulation(InputParams input)
 	
 	for (int i=0; i < constants::num_gen; ++i) {
 		for (int j=0; j < constants::num_gen; ++j) {
-			for (int k=0; k < 2*constants::num_gen; ++k) {
+			for (int k=0; k < constants::num_gen; ++k) {
 				inher_fraction[i][j][k] = 0;
 			}
 		}
@@ -279,45 +279,70 @@ void Simulation::set_release_times(const std::filesystem::path& filepath)
  */
 void Simulation::set_inheritance(InheritanceParams inher_params)
 {
-	double omega_M = inher_params.omega_M;
-	double omega_F = inher_params.omega_F;
-	double b=(1+inher_params.bias)*0.5;
-	std::cout<<"Sim params   "<<b<<"   "<<omega_M<<"   "<<omega_F<<std::endl;
-//juvenile types: (wwf,wzf,zzf,wwm,wzm,zzm), where w is wildtype, z is transgenic, f is female and m is male
-	std::array<double, 6> f_ww_ww = {0.5, 0, 0, 0.5, 0, 0};
-	std::array<double, 6> f_ww_wz = {(1-b)*0.5,(1-b)*0.5 , 0,b*0.5 , b*0.5, 0};
-	std::array<double, 6> f_ww_zz = {0,1-b , 0, 0, b, 0};
-	std::array<double, 6> f_wz_ww = {0.25, 0.25, 0, 0.25,0.25, 0};
-	std::array<double, 6> f_wz_wz = {(1-b)*0.25,(1-b)*0.5,(1-b)*0.25,b*0.25,b*0.5,b*0.25};
-	std::array<double, 6> f_wz_zz = {0,(1-b)*0.5,(1-b)*0.5,0,b*0.5,b*0.5};
-	std::array<double, 6> f_zz_ww = {0,0.5,0,0,0.5,0};
-	std::array<double, 6> f_zz_wz = {0,(1-b)*0.5,(1-b)*0.5,0,b*0.5,b*0.5};
-	std::array<double, 6> f_zz_zz = {0, 0,1-b , 0, 0, b};
-
-
-
-	for (int k=0; k<6; ++k) {
-		for (int i=0; i<3;++i) {
-			for (int j=0; j<3; ++j) {
-				if (i==0) {
-					if (j==0) inher_fraction[i][j][k] = f_ww_ww[k];
-					else if (j==1) inher_fraction[i][j][k] = omega_M*f_ww_wz[k];
-					else if (j==2) inher_fraction[i][j][k] = omega_M*f_ww_zz[k];
-				}
-				else if (i==1) {
-					if (j==0) inher_fraction[i][j][k] = omega_F*f_wz_ww[k];
-					else if (j==1) inher_fraction[i][j][k] = omega_F*omega_M*f_wz_wz[k];
-					else if (j==2) inher_fraction[i][j][k] = omega_F*omega_M*f_wz_zz[k];
-				}
-				else if (i==2) {
-					if (j==0) inher_fraction[i][j][k] = omega_F*f_zz_ww[k];
-					else if (j==1) inher_fraction[i][j][k] = omega_F*omega_M*f_zz_wz[k];
-					else if (j==2) inher_fraction[i][j][k] = omega_F*omega_M*f_zz_zz[k];
-				}
-			}
+	double omega=inher_params.omega;
+	double c=inher_params.c;
+	double b=inher_params.b;
+	double gam=inher_params.j;
+	double wf,df,r1f,r2f;
+	double wm,dm,r1m,r2m;
+	for(int i = 1; i <= constants::num_gen; ++i) 
+	{
+        wf = 0; df = 0; r1f = 0; r2f = 0;
+        if(i == 1)  { wf = 1; df = 0; r1f = 0; r2f = 0;}
+        else if(i == 2) 
+		{ 
+            wf  = omega*(1 - c)/2;
+            df  = omega*(1.0/2 + c*(1 - gam)/2);
+            r1f = omega*(c*gam*b/2);
+            r2f = omega*(c*gam*(1 - b)/2);
 		}
-	}	
+        else if(i == 3) { wf = 0;      df = 0;   r1f = 0;   r2f = 0;   }
+        else if(i == 4) { wf = 0.5;    df = 0;   r1f = 0.5; r2f = 0;   }
+        else if(i == 5) { wf = 0;      df = omega*0.5; r1f = omega*0.5; r2f = 0;   }
+        else if(i == 6) { wf = 0;      df = 0;   r1f = 1;   r2f = 0;   }
+        else if(i == 7) { wf = 0.5;    df = 0;   r1f = 0;   r2f = 0.5; }
+        else if(i == 8) { wf = 0;      df = 0; r1f = 0;   r2f = 0; }
+        else if(i == 9) { wf = 0;      df = 0;   r1f = 0.5; r2f = 0.5; }
+        else if(i ==10) { wf = 0;      df = 0;   r1f = 0;   r2f = 0;   }
 
+        for(int j = 1; j <= constants::num_gen; ++j) 
+	{
+        wm = 0; dm = 0; r1m = 0; r2m = 0;
+            if(j == 1)  { wm = 1;  dm = 0;   r1m = 0;   r2m = 0;   }
+            else if(j == 2) 
+	    	{ 
+                wm  = (1 - c)/2;
+                dm  = 1.0/2 + c*(1 - gam)/2;
+                r1m = c*gam*b/2;
+                r2m = c*gam*(1 - b)/2;
+           	}
+            else if(j == 3) { wm = 0;      dm = 1;   r1m = 0;   r2m = 0;   }
+            else if(j == 4) { wm = 0.5;    dm = 0;   r1m = 0.5; r2m = 0;   }
+            else if(j == 5) { wm = 0;      dm = 0.5; r1m = 0.5; r2m = 0;   }
+            else if(j == 6) { wm = 0;      dm = 0;   r1m = 1;   r2m = 0;   }
+            else if(j == 7) { wm = 0.5;    dm = 0;   r1m = 0;   r2m = 0.5; }
+            else if(j == 8) { wm = 0;      dm = 0.5; r1m = 0;   r2m = 0.5; }
+            else if(j == 9) { wm = 0;      dm = 0;   r1m = 0.5; r2m = 0.5; }
+            else if(j ==10) { wm = 0;      dm = 0;   r1m = 0;   r2m = 1;   }
+
+            for(int k = 1; k <= constants::num_gen; ++k) 
+	    	{
+                double value = 0.0;
+                if(k == 1)  value = wf * wm;
+                else if(k == 2) value = wf*dm + df*wm;
+                else if(k == 3) value = df * dm;
+                else if(k == 4) value = wf*r1m + r1f*wm;
+                else if(k == 5) value = r1f*dm + df*r1m;
+                else if(k == 6) value = r1f * r1m;
+                else if(k == 7) value = r2f*wm + wf*r2m;
+                else if(k == 8) value = r2f*dm + df*r2m;
+                else if(k == 9) value = r1f*r2m + r2f*r1m;
+                else if(k ==10) value = r2f * r2m;
+
+                inher_fraction[i][j][k] = value;
+		}
+        }
+	}
 
 
 //for (int i=0; i<3;++i) { for (int j=0; j<3; ++j) { for (int k=0; k<6; ++k) { std::cout<<"inherit  "<<i<<"  "<<j<<"  "<<k<<"   "<<inher_fraction[i][j][k]<<std::endl; }}}

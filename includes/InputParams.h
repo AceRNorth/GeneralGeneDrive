@@ -20,9 +20,10 @@ struct InputParams {
 //	double xi; 
 //	double e; 
 
-	double bias;
-	double omega_M;
-	double omega_F;
+	double omega;
+	double c;
+	double b;
+	double j;
 
 	int driver_start; /**< Time to start releasing drive alleles into the mosquito population. */ 
 	int num_driver_M; /**< Number of drive heterozygous (WD) male mosquitoes per release. */ 

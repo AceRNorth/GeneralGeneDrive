@@ -39,10 +39,10 @@ Record::Record(RecordParams* rec_params, int rep)
 
 		//local_data << day << "\t" << pat+1 << "\t" << patch_type[pat] << "\t" << count << "\t" << freq<<std::endl;
 	local_data << "Population info at each site\n";
-	local_data << "Day" << "\t" << "Site" << "\t" << "patch type" << "\t" << "Fww" << "\t" << "Fwz" << "\t" << "Fzz"<< "\t" << "Mww" << "\t" << "Mwz" << "\t" << "Mzz"<<std::endl;
+	local_data << "Day" << "\t" << "Site" << "\t" << "patch type" << "\t" << "Fww" << "\t" << "Fwd" << "\t" << "Fdd" << "\t" << "Fwr1" << "\t" << "Fdr1" << "\t" << "Fr1r1" << "\t" << "Fwr2" << "\t" << "Fdr2" << "\t" << "Fr1r2" << "\t" << "Fr2r2" <<std::endl;
 
 	global_data << "Total number of adults in each class\n";
-	global_data << "Day" << "\t" << "Fww" << "\t" << "Fwz" << "\t" << "Fzz"<< "\t" << "Mww" << "\t" << "Mwz" << "\t" << "Mzz"<<std::endl;
+	global_data << "Day" << "\t" << "Fww" << "\t" << "Fwd" << "\t" << "Fdd" << "\t" << "Fwr1" << "\t" << "Fdr1" << "\t" << "Fr1r1" << "\t" << "Fwr2" << "\t" << "Fdr2" << "\t" << "Fr1r2" << "\t" << "Fr2r2" <<std::endl;
 
 	coord_list << "Coordinate list of the sites\n";
 	coord_list << "Site" << "\t" << "x" << "\t" << "y" << std::endl;
@@ -87,9 +87,6 @@ void Record::record_global(int day, const std::array<long long int, constants::n
 	for (const auto& f_gen : tot_F_gen) {
 		global_data << "\t" << f_gen;
 	}
-	for (const auto& m_gen : tot_M_gen) {
-		global_data << "\t" << m_gen;
-	}
 	global_data << std::endl;
 }
 /*void Record::record_global(int day, const std::array<long long int, constants::num_gen> &tot_M_gen)
@@ -130,7 +127,7 @@ void Record::output_totals(int day, long long int tot_J, long long int tot_M, lo
 void Record::record_local(int day, const std::vector<Patch*> &sites) 
 {
 	int count,tot,gd,ind;
-	int f0,f1,f2;
+	int f0,f1,f2,f3,f4,f5,f6,f7,f8,f9;
 	for (int pat=0; pat < sites.size(); pat ++) 
 	{
 		if(patch_type[pat]>OutputType)
@@ -138,10 +135,17 @@ void Record::record_local(int day, const std::vector<Patch*> &sites)
 		const auto& F = sites[pat]->get_F();
 		const auto& M = sites[pat]->get_M();
 
-		f0= F[0][0]+ F[0][1]+ F[0][2];
-		f1= F[1][0]+ F[1][1]+ F[1][2];
-		f2= F[2][0]+ F[2][1]+ F[2][2];
-		local_data << day << "\t" << pat+1 << "\t" << patch_type[pat] << "\t" << f0 << "\t" << f1 <<  "\t" <<f2<< "\t" <<M[0]<< "\t" <<M[1]<< "\t" <<M[2]<<std::endl;
+		f0= F[0][0]+ F[0][1]+ F[0][2] + F[0][3] + F[0][4] + F[0][5] + F[0][6] + F[0][7] + F[0][8] + F[0][9]; 
+		f1= F[1][0]+ F[1][1]+ F[1][2] + F[1][3] + F[1][4] + F[1][5] + F[1][6] + F[1][7] + F[1][8] + F[1][9]; 
+		f2= F[2][0]+ F[2][1]+ F[2][2] + F[2][3] + F[2][4] + F[2][5] + F[2][6] + F[2][7] + F[2][8] + F[2][9]; 
+		f3= F[3][0]+ F[3][1]+ F[3][2] + F[3][3] + F[3][4] + F[3][5] + F[3][6] + F[3][7] + F[3][8] + F[3][9]; 
+		f4= F[4][0]+ F[4][1]+ F[4][2] + F[4][3] + F[4][4] + F[4][5] + F[4][6] + F[4][7] + F[4][8] + F[4][9]; 
+		f5= F[5][0]+ F[5][1]+ F[5][2] + F[5][3] + F[5][4] + F[5][5] + F[5][6] + F[5][7] + F[5][8] + F[5][9]; 
+		f6= F[6][0]+ F[6][1]+ F[6][2] + F[6][3] + F[6][4] + F[6][5] + F[6][6] + F[6][7] + F[6][8] + F[6][9]; 
+		f7= F[7][0]+ F[7][1]+ F[7][2] + F[7][3] + F[7][4] + F[7][5] + F[7][6] + F[7][7] + F[7][8] + F[7][9]; 
+		f8= F[8][0]+ F[8][1]+ F[8][2] + F[8][3] + F[8][4] + F[8][5] + F[8][6] + F[8][7] + F[8][8] + F[8][9]; 
+		f9= F[9][0]+ F[9][1]+ F[9][2] + F[9][3] + F[9][4] + F[9][5] + F[9][6] + F[9][7] + F[9][8] + F[9][9]; 
+		local_data << day << "\t" << pat+1 << "\t" << patch_type[pat] << "\t" << f0 << "\t" << f1 <<  "\t" <<f2 <<  "\t" <<f3 <<  "\t" <<f4 <<  "\t" <<f5 <<  "\t" <<f6 <<  "\t" <<f7 <<  "\t" <<f8 <<  "\t" <<f9 <<std::endl;
 		}
 	}
 }

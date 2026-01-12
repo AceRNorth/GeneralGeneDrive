@@ -1,4 +1,5 @@
-Runs/output_files/
+Runs/
 *.docx
 figs/
 build/
+

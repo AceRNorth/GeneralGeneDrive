@@ -38,9 +38,10 @@ int main() {
 	int min_dev;
 
 	// gene drive inheritance parameters
-	double bias;
-	double omega_M;
-	double omega_F;
+	double omega;
+	double c;
+	double b;
+	double j;
 
 	// gene drive release parameters
 	int driver_start;
@@ -83,9 +84,10 @@ int main() {
     std::cin >> theta;
     std::cin >> comp_power;
     std::cin >> min_dev;
-    std::cin >> bias;
-    std::cin >> omega_M;
-    std::cin >> omega_F;
+    std::cin >> omega;
+    std::cin >> c;
+    std::cin >> b;
+    std::cin >> j;
     std::cin >> driver_start;
     std::cin >> num_driver_M;
     std::cin >> num_driver_sites;
@@ -127,9 +129,10 @@ int main() {
     params.theta = theta;
     params.comp_power = comp_power;
     params.min_dev = min_dev;
-    params.bias = bias;
-    params.omega_M = omega_M;
-    params.omega_F = omega_F;
+    params.omega = omega;
+    params.c = c;
+    params.b = b;
+    params.j = j;
     params.driver_start = driver_start;
     params.num_driver_M = num_driver_M;
     params.num_driver_sites = num_driver_sites;
@@ -172,9 +175,10 @@ int main() {
 
     Simulation simulation(params);
     InheritanceParams inher;
-    inher.bias = params.bias;
-    inher.omega_M = params.omega_M;
-    inher.omega_F = params.omega_F;
+    inher.omega = params.omega;
+    inher.c = params.c;
+    inher.b = params.b;
+    inher.j = params.j;
     simulation.set_inheritance(inher);
     simulation.set_boundary_type(boundary);
     simulation.set_dispersal_type(disp);

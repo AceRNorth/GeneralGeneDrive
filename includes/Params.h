@@ -36,13 +36,12 @@ struct LifeParams {
  * Gene drive inheritance parameters.
  */ 
 struct InheritanceParams {
-//	double gamma; 
-//	double xi; 
-//	double e; 
-	double bias;
-	double omega_M;
-	double omega_F;
+	double omega;
+	double c;
+	double b;
+	double j;
 };
+
 
 /**
  * Gene drive release model parameters.
