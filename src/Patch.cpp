@@ -90,7 +90,6 @@ void Patch::populate(int initial_WJ, int initial_WM, int initial_WV, int initial
 {
 	for (int a=0; a < constants::max_dev + 1; ++a) {
 		J[0][a] += initial_WJ;
-		J[3][a] += initial_WJ;
 	}	
 	M[0] = initial_WM;
 //	V[0] = initial_WV;
@@ -344,7 +343,6 @@ void Patch::lay_eggs(const std::array<std::array<std::array <double, constants::
 				long long int eggs = random_poisson(num); // actual number of eggs laid sampled from random distribution
 
 				j_new = random_multinomial(eggs, dev_duration_probs); // number of eggs that start in each different age class (according to different juvenile development times)
-//if(i==0&&j==0)std::cout<<" lay eggs   "<<i<<"  "<<j<<"  "<<k<<"   "<<inher_fraction[i][j][k]<<"     "<<eggs<<std::endl;
 				for (int t=0; t < constants::max_dev + 1; ++t) { // juveniles created with assigned remaining time to develop
 					J[k][t] += j_new[t];
 				}
@@ -390,7 +388,6 @@ void Patch::update_comp()
 	int d = model->get_day();
 	double alpha = model->get_alpha(alpha0);
 	alpha*=humandens;
-//	std::cout<<humandens<<std::endl;
 	long long int tot_J = calculate_tot_J();
 	comp = (1 - (params->mu_j)) * std::pow(alpha / (alpha + tot_J), params->comp_power);
 }

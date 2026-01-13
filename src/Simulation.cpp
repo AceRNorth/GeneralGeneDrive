@@ -285,6 +285,8 @@ void Simulation::set_inheritance(InheritanceParams inher_params)
 	double gam=inher_params.j;
 	double wf,df,r1f,r2f;
 	double wm,dm,r1m,r2m;
+	//---------construction of the inheritance matrix-----------------------------//
+	//----genotypes are ordered: 1) WW; 2) WD; 3) DD; 4) WR1; 5) DR1; 6) R1R1; 7) WR2; 8) DR2; 9) R1R2; 10) R2R2-------//
 	for(int i = 1; i <= constants::num_gen; ++i) 
 	{
         wf = 0; df = 0; r1f = 0; r2f = 0;
@@ -339,13 +341,14 @@ void Simulation::set_inheritance(InheritanceParams inher_params)
                 else if(k == 9) value = r1f*r2m + r2f*r1m;
                 else if(k ==10) value = r2f * r2m;
 
-                inher_fraction[i][j][k] = value;
+                inher_fraction[i-1][j-1][k-1] = value;
 		}
         }
 	}
 
 
-//for (int i=0; i<3;++i) { for (int j=0; j<3; ++j) { for (int k=0; k<6; ++k) { std::cout<<"inherit  "<<i<<"  "<<j<<"  "<<k<<"   "<<inher_fraction[i][j][k]<<std::endl; }}}
+//for (int i=0; i<constants::num_gen;++i) { for (int j=0; j<constants::num_gen; ++j) { for (int k=0; k<constants::num_gen; ++k) { std::cout<<"inherit  "<<i<<"  "<<j<<"  "<<k<<"   "<<inher_fraction[i][j][k]<<std::endl; }}}
+for (int k=0; k<constants::num_gen; ++k) { std::cout<<"inherit WW "<<inher_fraction[0][0][k]<<std::endl; }
 
 }
 
