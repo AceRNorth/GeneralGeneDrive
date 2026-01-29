@@ -20,6 +20,7 @@ int main() {
     std::string coords_filename; 
     std::string rainfall_filename; 
     std::string rel_times_filename;
+    std::string inheritance_filename;
 
     // input parameters
 	// progression parameters
@@ -116,6 +117,7 @@ int main() {
     std::cin >> coords_filename;
     std::cin >> rainfall_filename; 
     std::cin >> rel_times_filename;
+    std::cin >> inheritance_filename;
     std::cin >> OutputType;
 
 
@@ -179,7 +181,6 @@ int main() {
     inher.c = params.c;
     inher.b = params.b;
     inher.j = params.j;
-    simulation.set_inheritance(inher);
     simulation.set_boundary_type(boundary);
     simulation.set_dispersal_type(disp);
 
@@ -195,6 +196,12 @@ int main() {
         auto rel_times_filepath = std::filesystem::path(rel_times_filename);
         simulation.set_release_times(rel_times_filepath);
     }
+    if (inheritance_filename != "none") {
+        auto inheritance_filepath = std::filesystem::path(inheritance_filename);
+        simulation.set_inheritance_input(inheritance_filepath);
+    }
+    else simulation.set_inheritance(inher);
+
 
 
     /*--------------------------------------------------------------------------------------*/

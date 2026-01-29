@@ -22,6 +22,7 @@ public:
 	Simulation(InputParams input);
 	~Simulation();
 	void set_coords(const std::filesystem::path& filepath);
+	void set_inheritance_input(const std::filesystem::path& filepath);
 	void set_boundary_type(BoundaryType boundary);
 	void set_dispersal_type(DispersalType disp);
 	void set_rainfall(const std::filesystem::path& filepath);

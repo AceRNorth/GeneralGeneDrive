@@ -5,3 +5,4 @@ extern std::vector<int> patch_type;
 extern int today;
 extern int OutputType;
 extern int start_t;
+extern bool sex_specific;

@@ -81,7 +81,7 @@ Simulation::Simulation(InputParams input)
 		}
 	}
 	InheritanceParams mendelian = {0, 0, 0};
-	set_inheritance(mendelian);
+//	set_inheritance(mendelian);
 
 	sites_coords.clear();
 	humans.clear();
@@ -157,6 +157,89 @@ void Simulation::set_coords(const std::filesystem::path& filepath)
 
 	//	for(int i=0;i<release_sites.size();i++)std::cout<<release_sites[i]<<std::endl;
 }
+
+/**
+ * Sets the sites' coordinates and the release sites from a file, unless any errors are thrown.
+ * The file should be structured in three columns, with x and y coordinates and whether the site is a release site (y/n) respectively. Values should be delimited by white space, and site rows should be delimited by new lines. 
+ * @warning Setting specific release sites will change the mode of gene drive release from random to scheduled. The specified release sites will be used for each of the releases (if using multiple release times). Mosquitoes will be released at all release sites for each release time.
+ * @param[in] filepath coordinates filepath, can be a relative or absolute filepath, or a filename (only if the file is in the build directory)
+ */
+void Simulation::set_inheritance_input(const std::filesystem::path& filepath)
+{
+    if (!std::filesystem::exists(filepath) || !std::filesystem::is_regular_file(filepath)) {
+        std::cerr << "Invalid path: " << filepath 
+                  << "\nFile should exist and be a regular file.\n"
+                  << "(Place it in the build directory or use a correct relative/absolute path.)\n";
+        return;  // ← early return is cleaner than big else
+    }
+
+    const int z = constants::num_gen;
+
+    // Zero out the array (optional if you already default-construct to 0.0)
+    for (int i = 0; i < z; ++i) {
+        for (int j = 0; j < z; ++j) {
+            for (int k = 0; k < z; ++k) {
+                inher_fraction[i][j][k] = 0.0;
+            }
+        }
+    }
+
+    std::ifstream file(filepath);
+    if (!file.is_open()) {
+        std::cerr << "Failed to open file: " << filepath << "\n";
+        return;
+    }
+
+    std::string line;
+    int line_number = 0;
+
+    while (std::getline(file, line)) {
+        ++line_number;
+        std::stringstream linestream(line);
+        std::string token;
+
+        if (!std::getline(linestream, token, ',')) continue;
+        int i;
+        try { i = std::stoi(token); } catch (...) { 
+            std::cerr << "Invalid integer in column 1, line " << line_number << "\n"; 
+            continue; 
+        }
+
+        if (!std::getline(linestream, token, ',')) continue;
+        int j;
+        try { j = std::stoi(token); } catch (...) { 
+            std::cerr << "Invalid integer in column 2, line " << line_number << "\n"; 
+            continue; 
+        }
+
+        if (i < 1 || i > z || j < 1 || j > z) {
+            std::cerr << "Index out of range (i=" << i << ", j=" << j 
+                      << ") in line " << line_number << " — skipping\n";
+            continue;
+        }
+
+        for (int k = 0; k < z; ++k) {
+            if (!std::getline(linestream, token, ',')) {
+                std::cerr << "Missing value for k=" << (k+1) 
+                          << " in line " << line_number << " — stopping row\n";
+                break;
+            }
+
+            double g;
+            try { g = std::stod(token); } catch (...) {
+                std::cerr << "Invalid double for g_" << i << "_" << j << "_" << (k+1)
+                          << " in line " << line_number << " — skipping value\n";
+                continue;
+            }
+
+            inher_fraction[i-1][j-1][k] = g;
+        }
+    }
+for (int i=0; i<constants::num_gen;++i) { for (int j=0; j<constants::num_gen; ++j) { for (int k=0; k<constants::num_gen; ++k) { std::cout<<"inherit from file  "<<i<<"  "<<j<<"  "<<k<<"   "<<inher_fraction[i][j][k]<<std::endl; }}}
+
+    // file is auto-closed when leaving scope
+}
+
 
 /** 
  * Sets the boundary type for the model.
@@ -287,49 +370,53 @@ void Simulation::set_inheritance(InheritanceParams inher_params)
 	double wm,dm,r1m,r2m;
 	//---------construction of the inheritance matrix-----------------------------//
 	//----genotypes are ordered: 1) WW; 2) WD; 3) DD; 4) WR1; 5) DR1; 6) R1R1; 7) WR2; 8) DR2; 9) R1R2; 10) R2R2-------//
+	//------ i iterates over maternal genotypes --------------//
+	//------ wf is fraction of w among eggs, df is fraction of drive allele etc---//
 	for(int i = 1; i <= constants::num_gen; ++i) 
 	{
         wf = 0; df = 0; r1f = 0; r2f = 0;
-        if(i == 1)  { wf = 1; df = 0; r1f = 0; r2f = 0;}
-        else if(i == 2) 
-		{ 
-            wf  = omega*(1 - c)/2;
-            df  = omega*(1.0/2 + c*(1 - gam)/2);
-            r1f = omega*(c*gam*b/2);
-            r2f = omega*(c*gam*(1 - b)/2);
-		}
-        else if(i == 3) { wf = 0;      df = 0;   r1f = 0;   r2f = 0;   }
-        else if(i == 4) { wf = 0.5;    df = 0;   r1f = 0.5; r2f = 0;   }
-        else if(i == 5) { wf = 0;      df = omega*0.5; r1f = omega*0.5; r2f = 0;   }
-        else if(i == 6) { wf = 0;      df = 0;   r1f = 1;   r2f = 0;   }
-        else if(i == 7) { wf = 0.5;    df = 0;   r1f = 0;   r2f = 0.5; }
-        else if(i == 8) { wf = 0;      df = 0; r1f = 0;   r2f = 0; }
-        else if(i == 9) { wf = 0;      df = 0;   r1f = 0.5; r2f = 0.5; }
-        else if(i ==10) { wf = 0;      df = 0;   r1f = 0;   r2f = 0;   }
-
+	//------ j iterates over paternal genotypes --------------//
         for(int j = 1; j <= constants::num_gen; ++j) 
 	{
         wm = 0; dm = 0; r1m = 0; r2m = 0;
-            if(j == 1)  { wm = 1;  dm = 0;   r1m = 0;   r2m = 0;   }
-            else if(j == 2) 
-	    	{ 
-                wm  = (1 - c)/2;
-                dm  = 1.0/2 + c*(1 - gam)/2;
-                r1m = c*gam*b/2;
-                r2m = c*gam*(1 - b)/2;
-           	}
-            else if(j == 3) { wm = 0;      dm = 1;   r1m = 0;   r2m = 0;   }
-            else if(j == 4) { wm = 0.5;    dm = 0;   r1m = 0.5; r2m = 0;   }
-            else if(j == 5) { wm = 0;      dm = 0.5; r1m = 0.5; r2m = 0;   }
-            else if(j == 6) { wm = 0;      dm = 0;   r1m = 1;   r2m = 0;   }
-            else if(j == 7) { wm = 0.5;    dm = 0;   r1m = 0;   r2m = 0.5; }
-            else if(j == 8) { wm = 0;      dm = 0.5; r1m = 0;   r2m = 0.5; }
-            else if(j == 9) { wm = 0;      dm = 0;   r1m = 0.5; r2m = 0.5; }
-            else if(j ==10) { wm = 0;      dm = 0;   r1m = 0;   r2m = 1;   }
-
+	//------ k iterates over offspring genotypes --------------//
             for(int k = 1; k <= constants::num_gen; ++k) 
 	    	{
                 double value = 0.0;
+		if(i == 1)  { wf = 1; df = 0; r1f = 0; r2f = 0;}
+		else if(i == 2) 
+			{ 
+		    wf  = omega*(1 - c)/2;
+		    df  = omega*(1.0/2 + c*(1 - gam)/2);
+		    r1f = omega*(c*gam*b/2);
+		    r2f = omega*(c*gam*(1 - b)/2);
+			}
+		else if(i == 3) { wf = 0;      df = 0;   r1f = 0;   r2f = 0;   }
+		else if(i == 4) { wf = 0.5;    df = 0;   r1f = 0.5; r2f = 0;   }
+		else if(i == 5) { wf = 0;      df = omega*0.5; r1f = omega*0.5; r2f = 0;   }
+		else if(i == 6) { wf = 0;      df = 0;   r1f = 1;   r2f = 0;   }
+		else if(i == 7) { wf = 0.5;    df = 0;   r1f = 0;   r2f = 0.5; }
+		else if(i == 8) { wf = 0;      df = 0; r1f = 0;   r2f = 0; }
+		else if(i == 9) { wf = 0;      df = 0;   r1f = 0.5; r2f = 0.5; }
+		else if(i ==10) { wf = 0;      df = 0;   r1f = 0;   r2f = 0;   }
+
+		    if(j == 1)  { wm = 1;  dm = 0;   r1m = 0;   r2m = 0;   }
+		    else if(j == 2) 
+			{ 
+			wm  = (1 - c)/2;
+			dm  = 1.0/2 + c*(1 - gam)/2;
+			r1m = c*gam*b/2;
+			r2m = c*gam*(1 - b)/2;
+			}
+		    else if(j == 3) { wm = 0;      dm = 1;   r1m = 0;   r2m = 0;   }
+		    else if(j == 4) { wm = 0.5;    dm = 0;   r1m = 0.5; r2m = 0;   }
+		    else if(j == 5) { wm = 0;      dm = 0.5; r1m = 0.5; r2m = 0;   }
+		    else if(j == 6) { wm = 0;      dm = 0;   r1m = 1;   r2m = 0;   }
+		    else if(j == 7) { wm = 0.5;    dm = 0;   r1m = 0;   r2m = 0.5; }
+		    else if(j == 8) { wm = 0;      dm = 0.5; r1m = 0;   r2m = 0.5; }
+		    else if(j == 9) { wm = 0;      dm = 0;   r1m = 0.5; r2m = 0.5; }
+		    else if(j ==10) { wm = 0;      dm = 0;   r1m = 0;   r2m = 1;   }
+
                 if(k == 1)  value = wf * wm;
                 else if(k == 2) value = wf*dm + df*wm;
                 else if(k == 3) value = df * dm;
